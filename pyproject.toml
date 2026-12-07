@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "edv"
+version = "0.1.0"
+license = { text = "MIT" }
+description = "Enterprise data validation: MDM, ETL, data-warehouse, data-quality, BI and security testing under supervisory governance"
+requires-python = ">=3.11"
+dependencies = ["duckdb>=1.1", "pandas>=2.2", "pyyaml>=6", "cryptography>=42", "psycopg[binary]>=3.2", "pytest>=8"]
+
+[project.optional-dependencies]
+ai = ["anthropic>=0.75"]
+dev = ["ruff>=0.6", "pytest-xdist>=3.6", "hypothesis>=6.100", "bandit>=1.7", "pip-audit>=2.7"]
+
+[project.scripts]
+edv = "edv.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+edv = ["config/*.yaml", "semantic/*.tmdl", "security/migrations/*.sql", "security/migrations/*.json"]
+
+[tool.ruff]
+line-length = 125
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "req(*ids): requirement ids this test verifies (feeds the RTM)",
+  "functional", "integration", "system", "regression", "reconciliation", "dq", "security", "uat", "governance",
+  "bi", "mdm", "etl", "mapping", "stewardship",
+  "postgres: needs a PostgreSQL server (EDV_PG_DSN or local binaries)",
+]
+
+[tool.bandit]
+# B608 (SQL built with f-strings): every interpolated name is a table, column or rule from this package's own code or
+# reviewed config files (sttm.yaml, dq_rules.yaml, access_matrix.yaml); values always go through bind parameters.
+skips = ["B608"]

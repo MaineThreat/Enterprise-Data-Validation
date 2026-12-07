@@ -1,0 +1,18 @@
+# Release gates, agreed before the release candidate is built. The readiness summary prints this file's SHA-256.
+gates:
+  - {id: G01, name: "Reconciliation: every control check agrees", metric: reconciliation_failed, max: 0}
+  - {id: G02, name: "Source-to-target mapping: no mismatched values", metric: sttm_mismatches, max: 0}
+  - {id: G03, name: "Data quality: no critical rule fails", metric: dq_critical_failed, max: 0}
+  - {id: G04, name: "Matching precision at least 0.99", metric: match_precision, min: 0.99}
+  - {id: G05, name: "Matching recall at least 0.95 after stewardship", metric: match_recall, min: 0.95}
+  - {id: G06, name: "Stewardship queue cleared", metric: open_tasks, max: 0}
+  - {id: G07, name: "Survivorship oracle agrees on every attribute", metric: survivorship_mismatches, max: 0}
+  - {id: G08, name: "Crosswalk complete and consistent", metric: crosswalk_problems, max: 0}
+  - {id: G09, name: "BI measures agree with source and approved calculations", metric: bi_failed, max: 0}
+  - {id: G10, name: "Lineage complete for the latest run", metric: lineage_problems, max: 0}
+  - {id: G11, name: "Receipts verify and cover every decision", metric: governance_problems, max: 0}
+  - {id: G12, name: "Security checks pass (access matrix, PII, RLS, environments)", metric: security_failed, max: 0,
+     requires: security}
+  - {id: G13, name: "Test suite: no failures and every requirement covered", metric: test_problems, max: 0,
+     requires: tests}
+  - {id: G14, name: "Every seeded defect is caught", metric: defects_missed, max: 0, requires: defect_matrix}

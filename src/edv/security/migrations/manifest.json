@@ -1,0 +1,24 @@
+{
+ "migrations": [
+  {
+   "version": "V001",
+   "file": "V001__schemas.sql",
+   "sha256": "06104d02b197f745c1192c4b53a906ac1490a5382e626cc0c6306d5896e2d3a5"
+  },
+  {
+   "version": "V002",
+   "file": "V002__tables.sql",
+   "sha256": "a238d3d32805a67009f42a8cf64ae1d7834ca6acf031caa644613edecc0663ac"
+  },
+  {
+   "version": "V003",
+   "file": "V003__roles_grants.sql",
+   "sha256": "332ffdf0e91119d6f56ddac9df1b0e7f849317d6e55289c445abe64923fca704"
+  },
+  {
+   "version": "V004",
+   "file": "V004__row_level_security.sql",
+   "sha256": "79b5d2847348a9053c57a8038a38aec2c5fa5e257773cfe1f006bbc01fb940a0"
+  }
+ ]
+}

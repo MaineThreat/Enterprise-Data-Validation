@@ -1,0 +1,64 @@
+# Data-quality rules. Each rule counts failing rows with SQL; a rule fails when failing rows exceed max_fail_pct.
+# severity: critical rules block Gold publication and release readiness.
+rules:
+  # ---- completeness
+  - {id: DQ-C01, table: silver.customer, dimension: completeness, severity: critical,
+     check: not_null, column: last_name}
+  - {id: DQ-C02, table: silver.customer, dimension: completeness, severity: major, check: not_null,
+     column: email, max_fail_pct: 2.0}
+  - {id: DQ-C03, table: mdm.golden, dimension: completeness, severity: major, check: sql,
+     where: "is_current AND (email IS NULL AND phone IS NULL)", max_fail_pct: 1.0,
+     description: "a current golden record has at least one contact channel"}
+  - {id: DQ-C04, table: gold.fact_orders, dimension: completeness, severity: critical, check: not_null,
+     column: order_date}
+  # ---- validity
+  - {id: DQ-V01, table: silver.customer, dimension: validity, severity: critical, check: regex,
+     column: postal_code, pattern: "^[0-9]{5}$"}
+  - {id: DQ-V02, table: silver.customer, dimension: validity, severity: critical, check: regex,
+     column: phone, pattern: "^\\+1[2-9][0-9]{9}$"}
+  - {id: DQ-V03, table: silver.customer, dimension: validity, severity: major, check: regex,
+     column: email, pattern: "^[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}$"}
+  - {id: DQ-V04, table: silver.orders, dimension: validity, severity: critical, check: allowed_values,
+     column: status, values: [COMPLETED, CANCELLED, RETURNED]}
+  - {id: DQ-V05, table: silver.orders, dimension: validity, severity: critical, check: sql,
+     where: "amount IS NULL OR amount <= 0 OR amount > 10000", description: "order amount within 0..10,000"}
+  - {id: DQ-V06, table: silver.customer, dimension: validity, severity: major, check: sql,
+     where: "dob IS NOT NULL AND (dob > current_date OR dob < DATE '1900-01-01')",
+     description: "date of birth is plausible"}
+  # ---- consistency
+  - {id: DQ-K01, table: gold.dim_customer, dimension: consistency, severity: critical, check: sql,
+     where: "customer_sk <> -1 AND region <> CASE WHEN state IN ('MA','CT','NJ','NY','MD','PA') THEN 'East'
+       WHEN state IN ('GA','FL','TX','NC') THEN 'South' WHEN state IN ('IL','OH','MN','MO') THEN 'Central'
+       WHEN state IN ('CA','WA','OR','CO','AZ') THEN 'West' ELSE 'UNKNOWN' END",
+     description: "region agrees with state"}
+  - {id: DQ-K02, table: gold.dim_customer, dimension: consistency, severity: critical, check: sql,
+     where: "NOT is_current AND valid_to IS NULL", description: "closed Type-2 versions have an end date"}
+  - {id: DQ-K03, table: mdm.golden, dimension: consistency, severity: critical, check: sql,
+     where: "golden_id IN (SELECT golden_id FROM mdm.golden WHERE is_current GROUP BY golden_id HAVING count(*) > 1)",
+     description: "one current version per golden record"}
+  # ---- uniqueness
+  - {id: DQ-U01, table: silver.orders, dimension: uniqueness, severity: critical, check: unique, column: order_id}
+  - {id: DQ-U02, table: gold.fact_orders, dimension: uniqueness, severity: critical, check: unique, column: order_id}
+  - {id: DQ-U03, table: mdm.xref, dimension: uniqueness, severity: critical, check: sql,
+     where: "active AND (source, source_key) IN (SELECT source, source_key FROM mdm.xref WHERE active
+       GROUP BY 1, 2 HAVING count(*) > 1)", description: "each source record links to exactly one golden record"}
+  - {id: DQ-U04, table: gold.dim_customer, dimension: uniqueness, severity: critical, check: unique,
+     column: customer_sk}
+  # ---- referential integrity
+  - {id: DQ-R01, table: gold.fact_orders, dimension: integrity, severity: critical, check: foreign_key,
+     column: customer_sk, ref_table: gold.dim_customer, ref_column: customer_sk}
+  - {id: DQ-R02, table: mdm.xref, dimension: integrity, severity: critical, check: sql,
+     where: "active AND golden_id NOT IN (SELECT golden_id FROM mdm.golden WHERE is_current)",
+     description: "every active link points at a current golden record"}
+  - {id: DQ-R03, table: silver.customer, dimension: integrity, severity: critical, check: sql,
+     where: "(source || ':' || source_key) NOT IN (SELECT source || ':' || source_key FROM mdm.xref WHERE active)",
+     description: "every Silver record is linked to a golden record (crosswalk complete)"}
+  # ---- business rules
+  - {id: DQ-B01, table: gold.fact_orders, dimension: business_rule, severity: major, check: sql,
+     where: "customer_sk = -1", max_fail_pct: 2.0,
+     description: "orders without a known customer stay below 2% (they map to the Unknown member, never dropped)"}
+  - {id: DQ-B02, table: gold.fact_orders, dimension: business_rule, severity: critical, check: sql,
+     where: "order_date > current_date", description: "no orders dated in the future"}
+  - {id: DQ-B03, table: mdm.golden, dimension: business_rule, severity: critical, check: sql,
+     where: "is_current AND member_count > 6 AND golden_id NOT IN (SELECT golden_id FROM mdm.audit_history
+       WHERE action = 'STEWARD_DECISION')", description: "no golden record above 6 members without a steward"}

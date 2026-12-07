@@ -1,0 +1,48 @@
+# Requirements under test. Every test carries @pytest.mark.req("<id>"); the RTM is generated from these markers and
+# the latest results, and the release check fails if any requirement has no passing test.
+requirements:
+  # ---- MDM
+  - {id: MDM-01, area: MDM, text: "Source-to-target mappings produce the documented Silver value for every source column"}
+  - {id: MDM-02, area: MDM, text: "Transformations and standardisation (names, dates, e-mail, E.164 phone, USPS street, ZIP) follow the rules"}
+  - {id: MDM-03, area: MDM, text: "Source crosswalk: every source record links to exactly one current golden record, with history"}
+  - {id: MDM-04, area: MDM, text: "Match rules fire as specified, including vetoes for twins and parent/child"}
+  - {id: MDM-05, area: MDM, text: "Confidence scores fall in the documented bands and are calibrated against labelled truth"}
+  - {id: MDM-06, area: MDM, text: "Survivorship selects each golden attribute by the documented rule, with provenance"}
+  - {id: MDM-07, area: MDM, text: "Golden records are created with stable identifiers and Type-2 history"}
+  - {id: MDM-08, area: MDM, text: "Duplicate detection: within-source and cross-source duplicates are found (precision and recall gates)"}
+  - {id: MDM-09, area: MDM, text: "Ambiguous matches go to the exception queue and are never auto-merged"}
+  - {id: MDM-10, area: MDM, text: "Stewardship workflow: decisions are role-checked, applied on the next run and kept on reload"}
+  - {id: MDM-11, area: MDM, text: "Merge and unmerge are reversible, approved by a second person and keep history"}
+  - {id: MDM-12, area: MDM, text: "Manual overrides win over survivorship, need approval and persist across runs"}
+  - {id: MDM-13, area: MDM, text: "Audit history records who did what, when, and under which receipt"}
+  # ---- record and column comparison
+  - {id: CMP-01, area: Comparison, text: "Record-level comparison reports missing, extra, duplicate and mismatched records"}
+  - {id: CMP-02, area: Comparison, text: "Column-level comparison reports count, null, distinct, min, max, sum and fingerprint differences"}
+  - {id: CMP-03, area: Comparison, text: "Data-quality rules cover correctness, completeness, consistency, uniqueness, referential integrity and business rules"}
+  # ---- ETL / data warehouse
+  - {id: ETL-01, area: ETL, text: "Historical load lands every source file completely"}
+  - {id: ETL-02, area: ETL, text: "Incremental load adds only new data; a batch cannot be loaded twice"}
+  - {id: ETL-03, area: ETL, text: "Audit and load tracking: every file's checksum, rows in, loaded and rejected are recorded"}
+  - {id: ETL-04, area: ETL, text: "Recovery and restart resume from the failed step without duplicates or loss"}
+  - {id: ETL-05, area: ETL, text: "Reconciliation: control totals agree from landing files to Gold"}
+  - {id: ETL-06, area: ETL, text: "Lineage traces every published table to its landing files through versioned transforms"}
+  - {id: ETL-07, area: ETL, text: "Gold publication is gated on reconciliation, critical data quality and lineage"}
+  # ---- BI
+  - {id: BI-01, area: BI, text: "Semantic-model measures equal the approved calculations"}
+  - {id: BI-02, area: BI, text: "Power BI outputs equal the source control totals"}
+  - {id: BI-03, area: BI, text: "Reports show the expected business outcomes (per-region revenue, cancellations, unknown customers)"}
+  # ---- security
+  - {id: SEC-01, area: Security, text: "Role-based access matches the approved access matrix exactly"}
+  - {id: SEC-02, area: Security, text: "Least privilege: no role holds a privilege outside the matrix"}
+  - {id: SEC-03, area: Security, text: "PII columns are unreadable to BI and analyst roles; row-level security limits analysts to their region"}
+  - {id: SEC-04, area: Security, text: "Environment separation: each environment's ETL role cannot reach another environment"}
+  - {id: SEC-05, area: Security, text: "Deployment controls: reviewed checksums, ordered migrations, production approval"}
+  - {id: SEC-06, area: Security, text: "Non-production data holds no real PII and no production values"}
+  # ---- governance and reporting
+  - {id: GOV-01, area: Governance, text: "A supervisory authority approves, escalates or denies every autonomous decision"}
+  - {id: GOV-02, area: Governance, text: "Every decision leaves an evidence trail"}
+  - {id: GOV-03, area: Governance, text: "Decision receipts are signed, chained and independently verifiable; tampering is detected"}
+  - {id: GOV-04, area: Governance, text: "Executive and readiness reports are generated from evidence"}
+  - {id: GOV-05, area: Governance, text: "AI-written report text is rejected if it contains a number not in the evidence"}
+  # ---- test artefacts
+  - {id: ART-01, area: Artefacts, text: "Test plan, RTM, defect report, reconciliation report, regression suite and readiness summary are produced"}

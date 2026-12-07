@@ -1,0 +1,58 @@
+/// Sales semantic model (TMDL, the text format Power BI Desktop uses when a model is saved as a project).
+/// The measures below are the "approved calculations" signed off in docs/bi-test-plan.md.
+model Model
+	culture: en-US
+
+table fact_orders
+	lineageTag: fact_orders
+
+	column order_id
+		dataType: string
+		sourceColumn: order_id
+	column customer_sk
+		dataType: int64
+		sourceColumn: customer_sk
+	column golden_id
+		dataType: string
+		sourceColumn: golden_id
+	column order_date
+		dataType: dateTime
+		sourceColumn: order_date
+	column amount
+		dataType: decimal
+		sourceColumn: amount
+	column status
+		dataType: string
+		sourceColumn: status
+
+	measure 'Gross Revenue' = SUM(fact_orders[amount])
+		formatString: $#,0.00
+	measure 'Net Revenue' = CALCULATE(SUM(fact_orders[amount]), fact_orders[status] = "COMPLETED")
+		formatString: $#,0.00
+	measure 'Order Count' = COUNTROWS(fact_orders)
+	measure 'Cancelled Orders' = CALCULATE(COUNTROWS(fact_orders), fact_orders[status] = "CANCELLED")
+	measure 'Cancellation Rate' = DIVIDE([Cancelled Orders], [Order Count])
+		formatString: 0.0%
+	measure 'Active Customers' = CALCULATE(DISTINCTCOUNT(fact_orders[golden_id]), fact_orders[status] = "COMPLETED", fact_orders[golden_id] <> "UNKNOWN")
+	measure 'Average Order Value' = DIVIDE([Net Revenue], CALCULATE(COUNTROWS(fact_orders), fact_orders[status] = "COMPLETED"))
+		formatString: $#,0.00
+
+table dim_customer
+	lineageTag: dim_customer
+
+	column customer_sk
+		dataType: int64
+		sourceColumn: customer_sk
+	column golden_id
+		dataType: string
+		sourceColumn: golden_id
+	column region
+		dataType: string
+		sourceColumn: region
+	column state
+		dataType: string
+		sourceColumn: state
+
+relationship fact_orders_customer
+	fromColumn: fact_orders.customer_sk
+	toColumn: dim_customer.customer_sk

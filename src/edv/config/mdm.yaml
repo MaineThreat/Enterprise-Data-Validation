@@ -1,0 +1,48 @@
+# Match and survivorship rules. Every receipt records this file's SHA-256, so a change is always visible.
+match:
+  blocking_keys:            # a pair is compared when any key agrees
+    - email
+    - phone
+    - ssn_last4_dob         # last four of SSN/tax id + date of birth
+    - last3_dob_year        # first three letters of surname + year of birth
+    - last_name_postal
+    - ssn_last4_last_name   # finds people who moved when one source has no date of birth
+  # Deterministic rules, checked in order. A pair's confidence is the highest confidence of any rule that fires.
+  rules:
+    - id: M1_SSN4_DOB_SURNAME
+      when: {ssn_last4: equal, dob: equal, last_name: ">=0.92"}
+      confidence: 0.98
+    - id: M2_EMAIL_NAME
+      when: {email: equal, last_name: ">=0.92", first_name: ">=0.85"}
+      confidence: 0.95
+    - id: M3_PHONE_NAME_POSTAL
+      when: {phone: equal, last_name: ">=0.92", first_name: ">=0.85", postal_code: equal}
+      confidence: 0.88      # shared phones are common in households, so this rule never merges on its own
+    - id: M4_SSN4_FULLNAME
+      when: {ssn_last4: equal, last_name: ">=0.92", first_name: ">=0.85"}
+      confidence: 0.80      # no date of birth to confirm: a steward decides
+    - id: M5_NAME_ADDRESS
+      when: {last_name: ">=0.92", first_name: ">=0.85", postal_code: equal, address_line: ">=0.95"}
+      confidence: 0.80      # e-commerce accounts often carry only name and address; households share addresses
+  # Fuzzy fallback (rule F1_WEIGHTED): weighted agreement over the attributes both records have.
+  weights: {first_name: 2.0, last_name: 2.0, dob: 3.0, email: 2.5, phone: 1.5, postal_code: 1.0,
+            address_line: 1.0, ssn_last4: 3.0}
+  # Vetoes cap the confidence whatever fired: parents and children share name and address but not date of birth;
+  # twins share everything except first name and SSN.
+  vetoes:
+    dob_conflict: 0.60      # both dates present, different, and not a day/month swap
+    ssn_last4_conflict: 0.60
+  thresholds:
+    auto_merge: 0.92        # >= : the match agent may merge, subject to the supervisor
+    review: 0.75            # [review, auto_merge) : ambiguous, goes to the stewardship queue
+survivorship:
+  source_trust: [crm, erp, ecom]
+  address_source: erp       # billing address is the most recently verified
+  rules:
+    first_name: trust
+    last_name: trust
+    dob: most_frequent_then_trust
+    email: most_recent
+    phone: most_recent
+    address: prefer_source_then_recent   # address_line, city, state, postal_code survive together
+    ssn_last4: trust

@@ -1,0 +1,51 @@
+# Reference data used by the pipeline (not by the generator).
+state_region:
+  MA: East
+  CT: East
+  NJ: East
+  NY: East
+  MD: East
+  PA: East
+  GA: South
+  FL: South
+  TX: South
+  NC: South
+  IL: Central
+  OH: Central
+  MN: Central
+  MO: Central
+  CA: West
+  WA: West
+  OR: West
+  CO: West
+  AZ: West
+street_types:
+  STREET: ST
+  AVENUE: AVE
+  ROAD: RD
+  BOULEVARD: BLVD
+  LANE: LN
+  DRIVE: DR
+# Matching compares first names through this map, so "Bob" agrees with "Robert". Silver keeps the value as given.
+nicknames:
+  BOB: ROBERT
+  BILL: WILLIAM
+  LIZ: ELIZABETH
+  KATE: KATHERINE
+  JIM: JAMES
+  MIKE: MICHAEL
+  JEN: JENNIFER
+  PEGGY: MARGARET
+  RICK: RICHARD
+  TOM: THOMAS
+  CHRIS: CHRISTOPHER
+  PAT: PATRICIA
+  DAN: DANIEL
+  JOE: JOSEPH
+  SUE: SUSAN
+  TONY: ANTHONY
+  CHARLIE: CHARLES
+  DEBBIE: DEBORAH
+  SAM: SAMUEL
+  ALEX: ALEXANDER
+order_status: [COMPLETED, CANCELLED, RETURNED]

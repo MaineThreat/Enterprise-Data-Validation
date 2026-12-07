@@ -1,0 +1,37 @@
+# The approved access matrix. The security tests read the database's actual grants and require an exact match:
+# a missing grant breaks a job, an extra grant breaks least privilege. Columns listed = column-level SELECT only.
+pii_columns: [first_name, last_name, dob, email, phone, ssn_last4]
+roles:
+  edv_etl_{env}:
+    gold.dim_customer: [SELECT, INSERT, DELETE]
+    gold.fact_orders: [SELECT, INSERT, DELETE]
+    audit.publication: [SELECT, INSERT, DELETE]
+  edv_bi_reader:
+    gold.dim_customer: {SELECT: [customer_sk, golden_id, version, city, state, postal_code, region, is_current,
+                                 valid_from, valid_to]}
+    gold.fact_orders: [SELECT]
+    security.region_access: [SELECT]
+  edv_analyst_east:
+    gold.dim_customer: {SELECT: [customer_sk, golden_id, version, city, state, postal_code, region, is_current,
+                                 valid_from, valid_to]}
+    gold.fact_orders: [SELECT]
+    security.region_access: [SELECT]
+  edv_analyst_west:
+    gold.dim_customer: {SELECT: [customer_sk, golden_id, version, city, state, postal_code, region, is_current,
+                                 valid_from, valid_to]}
+    gold.fact_orders: [SELECT]
+    security.region_access: [SELECT]
+  edv_steward:
+    gold.dim_customer: [SELECT]
+    gold.fact_orders: [SELECT]
+    security.region_access: [SELECT]
+  edv_auditor:
+    audit.publication: [SELECT]
+row_level_security:
+  edv_analyst_east: [East]
+  edv_analyst_west: [West]
+  edv_bi_reader: all
+  edv_steward: all
+database_connect:          # which roles may connect to which environment's database
+  dev: [edv_etl_dev, edv_bi_reader, edv_analyst_east, edv_analyst_west, edv_steward, edv_auditor]
+  prod: [edv_etl_prod, edv_bi_reader, edv_analyst_east, edv_analyst_west, edv_steward, edv_auditor]

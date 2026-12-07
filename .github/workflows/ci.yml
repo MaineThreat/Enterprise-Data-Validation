@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: bandit -q -c pyproject.toml -r src
+      - run: pip-audit --skip-editable
+
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      # each test process starts its own throwaway PostgreSQL cluster from the runner's binaries, so parallel
+      # workers and defect-matrix processes never share roles or databases; a missing PostgreSQL fails the job
+      EDV_REQUIRE_PG: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - name: PostgreSQL binaries
+        run: ls /usr/lib/postgresql/*/bin/pg_ctl || (sudo apt-get update && sudo apt-get install -y postgresql)
+      - run: pip install -e ".[dev,ai]"
+      - name: Demo (generate, load, steward, deploy, security checks, reports)
+        run: edv demo -w workspace --fresh
+      - name: Test suite
+        run: EDV_RESULTS_FILE=workspace/out/test_results.json pytest -n 4 -p no:cacheprovider
+      - name: Defect matrix (every seeded defect must be caught)
+        run: edv defects -w workspace
+      - name: Reports
+        run: edv report -w workspace
+      - name: Verify receipts
+        run: edv verify -w workspace
+      - name: Release check
+        run: edv release-check -w workspace
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: edv-reports
+          path: |
+            workspace/out/
+            workspace/evidence/receipts.jsonl
+            workspace/evidence/keys/signing.pub

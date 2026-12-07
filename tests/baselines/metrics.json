@@ -1,0 +1,14 @@
+{
+ "active_customers": 774.0,
+ "auto_pairs": 1856,
+ "dq_rules_passed": 23,
+ "gold_orders": 3066,
+ "golden_records": 1240,
+ "net_revenue": 257031.88,
+ "overmerged_golden_records": 0,
+ "precision": 1.0,
+ "recall": 1.0,
+ "review_tasks": 236,
+ "silver_customers": 2774,
+ "split_people": 0
+}

@@ -1,0 +1,63 @@
+# Source-to-target mapping for silver.customer and silver.orders.
+# Each target column names its source column per system and a rule. The mapping tests re-derive every target value
+# from Bronze with their own implementation of these rules and compare record by record.
+target: silver.customer
+key: [source, source_key]
+sources:
+  crm: {table: bronze.crm, key: crm_id}
+  erp: {table: bronze.erp, key: erp_cust_no}
+  ecom: {table: bronze.ecom, key: ecom_user_id}
+columns:
+  first_name:
+    crm: {from: first_name, rule: trim_collapse_titlecase}
+    erp: {from: full_name, rule: after_comma_titlecase}
+    ecom: {from: given_name, rule: trim_collapse_titlecase}
+  last_name:
+    crm: {from: last_name, rule: trim_collapse_titlecase}
+    erp: {from: full_name, rule: before_comma_titlecase}
+    ecom: {from: family_name, rule: trim_collapse_titlecase}
+  dob:
+    crm: {from: dob, rule: "date:%Y-%m-%d"}
+    erp: {from: birth_date, rule: "date:%m/%d/%Y"}
+    ecom: {rule: "null"}
+  email:
+    crm: {from: email, rule: lower_valid_email}
+    erp: {from: email_addr, rule: lower_valid_email}
+    ecom: {from: email, rule: lower_valid_email}
+  phone:
+    crm: {from: phone, rule: e164_us}
+    erp: {from: tel, rule: e164_us}
+    ecom: {from: mobile, rule: e164_us}
+  address_line:
+    crm: {from: address_line, rule: usps_street}
+    erp: {from: street, rule: usps_street}
+    ecom: {from: ship_addr, rule: usps_street}
+  city:
+    crm: {from: city, rule: upper}
+    erp: {from: city, rule: upper}
+    ecom: {from: ship_city, rule: upper}
+  state:
+    crm: {from: state, rule: upper}
+    erp: {from: st, rule: upper}
+    ecom: {from: ship_state, rule: upper}
+  postal_code:
+    crm: {from: postal_code, rule: zip5_lpad}
+    erp: {from: zip5, rule: zip5_lpad}
+    ecom: {from: ship_zip, rule: zip5_lpad}
+  ssn_last4:
+    crm: {from: ssn, rule: last4_digits}
+    erp: {from: tax_id_last4, rule: last4_digits}
+    ecom: {rule: "null"}
+  updated_at:
+    crm: {from: updated_at, rule: timestamp}
+    erp: {from: modified_ts, rule: timestamp}
+    ecom: {from: created, rule: timestamp}
+orders:
+  target: silver.orders
+  key: order_id
+  columns:
+    source: {from: source, rule: lower}
+    customer_key: {from: customer_key, rule: trim}
+    order_date: {from: order_date, rule: "date:%Y-%m-%d"}
+    amount: {from: amount, rule: decimal2}
+    status: {from: status, rule: upper}

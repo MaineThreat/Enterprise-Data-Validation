@@ -1,0 +1,5 @@
+-- V001: schemas and the migration ledger
+CREATE SCHEMA IF NOT EXISTS gold;
+CREATE SCHEMA IF NOT EXISTS audit;
+CREATE SCHEMA IF NOT EXISTS security;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;

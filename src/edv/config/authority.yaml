@@ -1,0 +1,31 @@
+# Supervisory authority: what each autonomous agent and each human role may decide.
+# The supervisor locks this file's hash (with mdm.yaml) at start-up and refuses to decide if either changes mid-run.
+agents:
+  match-agent:
+    AUTO_MERGE:
+      min_confidence: 0.92           # below this the pair is escalated to a data steward
+      escalate_if_flagged: [dob_conflict, ssn_last4_conflict]
+      max_cluster_size: 6            # larger clusters are unusual and need a person to look
+      escalate_to: steward
+  publish-agent:
+    PUBLISH_GOLD:
+      require_true: [reconciled, dq_critical_passed, lineage_complete]
+      escalate_if_env: [prod]
+      escalate_to: release_manager
+  deploy-agent:
+    DEPLOY_SCHEMA:
+      require_true: [checksums_valid, in_order]
+      escalate_if_env: [prod]
+      escalate_to: release_manager
+  report-agent:
+    PUBLISH_REPORT:
+      require_true: [grounded]       # every number in an AI-written narrative must appear in the evidence
+roles:
+  steward: [MATCH_DECISION, REQUEST_OVERRIDE, REQUEST_UNMERGE]
+  steward_lead: [MATCH_DECISION, APPROVE_OVERRIDE, APPROVE_UNMERGE, REQUEST_OVERRIDE, REQUEST_UNMERGE]
+  release_manager: [APPROVE_PUBLISH_GOLD, APPROVE_DEPLOY_SCHEMA]
+users:                               # synthetic users for the demo and the UAT scripts
+  ana.steward: steward
+  ben.steward: steward
+  carla.lead: steward_lead
+  dana.release: release_manager
